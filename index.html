@@ -272,7 +272,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--rose)}
 .rt-title small{color:var(--muted);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rt-title:hover b{color:var(--rose)}
 .rt-st{font-size:12px;color:var(--muted);text-align:right}
-.rt-row.done .rt-title b{text-decoration:line-through;color:var(--muted)}
+.rt-row.done .tick.on{background:#1FA055;border-color:#1FA055}
 .rt-now{display:flex;align-items:center;gap:8px;color:var(--rose);font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 0}
 .rt-now:after{content:'';flex:1;height:1px;background:var(--rose-2)}
 .wk-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
@@ -347,8 +347,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--rose)}
 .ev-block.short{display:flex;gap:6px;align-items:center;padding-top:1px;padding-bottom:1px}
 .ev-block.short small{display:none}
 .ev-block .rec{position:absolute;right:5px;top:5px;opacity:.6}
-.ev-block.done,.ev-chip.done,.tk-chip.done{opacity:.55}
-.ev-block.done b,.ev-chip.done,.tk-chip.done{text-decoration:line-through}
+.dn{display:inline-flex;vertical-align:-2px;margin-right:3px;color:#1FA055;font-style:normal;flex:none}
+.dn .i{stroke-width:3}
+.ev-block.short .dn{margin-right:0}
+.tk-chip.done>.i{color:#1FA055;stroke-width:3}
 .now-line{position:absolute;left:0;right:0;height:2px;background:var(--rose);z-index:4;pointer-events:none}
 .now-line i{position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--rose)}
 .ev-chip,.tk-chip{display:block;font-size:11.5px;line-height:1.35;padding:2px 7px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;
@@ -479,7 +481,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--rose)}
 .wk-day.today .wk-day-h b{color:var(--rose)}
 .wk-ev{font-size:12px;display:flex;gap:6px;padding:4px 6px;border-radius:8px;background:color-mix(in srgb,var(--c) 12%,transparent);cursor:pointer;border:0;text-align:left;width:100%;color:var(--heading);border-left:3px solid var(--c)}
 .wk-ev i{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
-.wk-ev.done{opacity:.55;text-decoration:line-through}
+.wk-ev .dn{margin:0}
 .wk-tk{display:flex;align-items:flex-start;gap:7px;padding:6px 7px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:12.5px;cursor:grab;user-select:none}
 .wk-tk .tick{width:19px;height:19px}
 .wk-tk button.t{border:0;background:none;padding:0;text-align:left;cursor:pointer;flex:1;min-width:0;color:var(--heading);line-height:1.35;word-break:break-word}
@@ -1939,7 +1941,7 @@ A.kGoal=()=>{U.gl.status='andamento';go('metas');};
 const HH=48;
 const agFilter=()=>U.ag.cat?(ev=>ev.categoryId===U.ag.cat):null;
 const tasksDue=d=>S.tasks.filter(t=>t.due===d&&t.status!=='cancelada'&&(!U.ag.cat||t.categoryId===U.ag.cat||U.route!=='agenda'));
-const evChip=o=>`<div class="ev-chip ${o.done?'done':''}" style="--c:${o.color}" data-drag="ev:${o.key}" data-a="openRef" data-type="occ" data-id="${o.key}" title="${esc(o.ev.title)}${o.start?' · '+o.start:''}">${o.start?`<i>${o.start}</i> `:''}${esc(o.ev.title)}</div>`;
+const evChip=o=>`<div class="ev-chip ${o.done?'done':''}" style="--c:${o.color}" data-drag="ev:${o.key}" data-a="openRef" data-type="occ" data-id="${o.key}" title="${esc(o.ev.title)}${o.start?' · '+o.start:''}${o.done?' · realizado':''}">${o.done?`<em class="dn" title="Realizado">${ic('check',12)}</em>`:''}${o.start?`<i>${o.start}</i> `:''}${esc(o.ev.title)}</div>`;
 const taskChip=(t,drag)=>`<div class="tk-chip ${t.status==='concluida'?'done':''} ${isLate(t)?'late':''}" ${drag?`data-drag="task:${t.id}"`:''} data-a="openRef" data-type="task" data-id="${t.id}" title="Tarefa: ${esc(t.title)}">${ic('check',11)}${t.dueTime?`<i style="font-style:normal">${t.dueTime}</i>`:''}<span style="overflow:hidden;text-overflow:ellipsis">${esc(t.title)}</span></div>`;
 const weekHeader=()=>[0,1,2,3,4,5,6].map(i=>`<span>${DIAS_C[(+S.settings.weekStart+i)%7]}</span>`).join('');
 function monthCells(d){const first=monthStart(d);const start=weekStart(first);const cells=Array.from({length:42},(_,i)=>addDays(start,i));return ym(cells[35])!==ym(d)?cells.slice(0,35):cells;}
@@ -1954,7 +1956,7 @@ function layoutDay(items){
 }
 function evBlock(x){
   const o=x.o;const top=x.s/60*HH,h=Math.max((x.e-x.s)/60*HH-2,18);const w=100/x.n;
-  return `<div class="ev-block ${o.done?'done':''} ${h<36?'short':''}" style="top:${top}px;height:${h}px;left:calc(${x.lane*w}% + 2px);width:calc(${w}% - 4px);--c:${o.color}" data-drag="ev:${o.key}" data-a="openRef" data-type="occ" data-id="${o.key}" title="${esc(o.ev.title)} · ${o.start}${o.end?'–'+o.end:''}"><b>${esc(o.ev.title)}</b><small>${o.start}${o.end?'–'+o.end:''}${o.ev.location?' · '+esc(o.ev.location):''}</small>${o.rec?`<span class="rec">${ic('repeat',11)}</span>`:''}</div>`;
+  return `<div class="ev-block ${o.done?'done':''} ${h<36?'short':''}" style="top:${top}px;height:${h}px;left:calc(${x.lane*w}% + 2px);width:calc(${w}% - 4px);--c:${o.color}" data-drag="ev:${o.key}" data-a="openRef" data-type="occ" data-id="${o.key}" title="${esc(o.ev.title)} · ${o.start}${o.end?'–'+o.end:''}${o.done?' · realizado':''}"><b>${o.done?`<em class="dn" title="Realizado">${ic('check',12)}</em>`:''}${esc(o.ev.title)}</b><small>${o.start}${o.end?'–'+o.end:''}${o.ev.location?' · '+esc(o.ev.location):''}</small>${o.rec?`<span class="rec">${ic('repeat',11)}</span>`:''}</div>`;
 }
 function timeGrid(dates){
   const td=today(),nm=nowMin(),f=agFilter();
@@ -2413,7 +2415,7 @@ VIEWS.semana=()=>{
   <div class="wk-board" id="wkBoard" data-keep-scroll>${ds.map(d=>{
     const ev=occList(d,d);const tk=sortTasks(S.tasks.filter(t=>t.status!=='cancelada'&&taskDay(t)===d));const hs=holOn(d);
     return `<div class="wk-day ${d===td?'today':''}" data-drop="tday:${d}"><div class="wk-day-h"><b>${+d.slice(8)}</b><span>${DIAS_C[wd(d)]}</span>${hs.length?`<small class="hol" title="${esc(hs.map(x=>x.name).join(', '))}">${esc(hs[0].name)}</small>`:''}</div>
-      ${ev.map(o=>`<button class="wk-ev ${o.done?'done':''}" style="--c:${o.color}" data-a="openRef" data-type="occ" data-id="${o.key}"><i>${o.start||'dia'}</i>${esc(o.ev.title)}</button>`).join('')}
+      ${ev.map(o=>`<button class="wk-ev ${o.done?'done':''}" style="--c:${o.color}" data-a="openRef" data-type="occ" data-id="${o.key}">${o.done?`<em class="dn" title="Realizado">${ic('check',12)}</em>`:''}<i>${o.start||'dia'}</i>${esc(o.ev.title)}</button>`).join('')}
       ${tk.map(wkTk).join('')}
       <input type="text" class="wk-add" placeholder="+ adicionar tarefa" data-enter="wkAdd" data-date="${d}" aria-label="Adicionar tarefa em ${fmtD(d)}"></div>`;
   }).join('')}</div>
