@@ -65,7 +65,15 @@ a{color:var(--rose)}
 .mono{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--ff-title);font-size:19px;font-weight:600;color:var(--rose);
   background:var(--rose-soft);box-shadow:inset 0 0 0 1px var(--gold),0 0 0 4px var(--card),0 0 0 5px color-mix(in srgb,var(--gold) 40%,transparent);flex:none;overflow:hidden}
 .mono img{width:100%;height:100%;object-fit:cover}
-.sb-title span{display:block;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.sb-title>span{display:block;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.glam{position:relative;display:inline-block;background:linear-gradient(100deg,var(--heading) 0%,var(--rose) 30%,#FFF6E0 45%,#D4AF75 52%,var(--rose) 66%,var(--heading) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:glamShine 4s linear infinite,glamGlow 2s ease-in-out infinite;animation-delay:var(--t,0s),var(--t,0s)}
+.glam .tw{position:absolute;font-style:normal;-webkit-text-fill-color:#D4AF75;color:#D4AF75;line-height:1;pointer-events:none;text-shadow:0 0 6px #FFE7A8;animation:glamTw 1.6s ease-in-out infinite;animation-delay:var(--t,0s)}
+.glam .t1{top:-.18em;right:-.55em;font-size:.5em}
+.glam .t2{bottom:-.05em;left:-.45em;font-size:.36em;animation-duration:1.9s;animation-delay:calc(var(--t,0s) - .7s)}
+.glam .t3{top:-.05em;left:38%;font-size:.32em;animation-duration:1.3s;animation-delay:calc(var(--t,0s) - .3s)}
+@keyframes glamShine{from{background-position:100% 0}to{background-position:-150% 0}}
+@keyframes glamGlow{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 6px color-mix(in srgb,#D4AF75 70%,transparent))}}
+@keyframes glamTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
 .sb-title b{font-family:var(--ff-title);font-size:21px;color:var(--heading);font-weight:600;white-space:nowrap;line-height:1.1}
 .sb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
 .sb-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--text);text-decoration:none;border:0;background:none;cursor:pointer;width:100%;text-align:left;position:relative;white-space:nowrap;font-size:14px;transition:background .15s,color .15s}
@@ -1273,6 +1281,7 @@ const ICONS={
   eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
 };
 const ic=(n,s=18)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
+const glamName=()=>`<span class="glam" style="--t:-${(Date.now()%4000)/1000}s">${esc(S.settings.name||'Meu planner')}<i class="tw t1" aria-hidden="true">✦</i><i class="tw t2" aria-hidden="true">✦</i><i class="tw t3" aria-hidden="true">✧</i></span>`;
 const initials=()=>{const p=(S.settings.name||'P S').trim().split(/\s+/);return ((p[0]||'')[0]||'')+((p.length>1?p[p.length-1][0]:'')||'');};
 const avatarHTML=(size=36)=>`<span class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.42)}px">${S.settings.avatar?`<img src="${S.settings.avatar}" alt="Foto de perfil">`:esc(initials().toUpperCase())}</span>`;
 </script>
@@ -1718,7 +1727,7 @@ const U={
 
 function renderSidebar(){
   const late=S.tasks.filter(isLate).length;
-  $('#sidebar').innerHTML=`<div class="sb-brand"><div class="mono">${S.settings.avatar?`<img src="${S.settings.avatar}" alt="">`:esc(initials().toUpperCase())}</div><div class="sb-title"><span>Planner</span><b>${esc(S.settings.name||'Meu planner')}</b></div></div>
+  $('#sidebar').innerHTML=`<div class="sb-brand"><div class="mono">${S.settings.avatar?`<img src="${S.settings.avatar}" alt="">`:esc(initials().toUpperCase())}</div><div class="sb-title"><span>Planner</span><b>${glamName()}</b></div></div>
   <nav class="sb-nav">${ROUTES.map(([k,l,i])=>{const b=k==='tarefas'&&late?late:0;return `<a href="#/${k}" class="sb-item ${U.route===k?'active':''} ${b?'has-badge':''}" data-a="go" data-r="${k}" title="${l}">${ic(i,19)}<span>${l}</span>${b?`<em class="sb-badge" title="Tarefas atrasadas">${b}</em>`:''}</a>`;}).join('')}</nav>
   <div class="sb-foot"><div class="gold-rule"></div><button class="sb-item sb-collapse" data-a="sidebarToggle" title="${S.settings.sidebarCollapsed?'Expandir menu':'Recolher menu'}">${ic('chevL',18)}<span>Recolher menu</span></button></div>`;
 }
@@ -1893,7 +1902,7 @@ VIEWS.dashboard=()=>{
   <section class="hero">
     <div style="position:relative;z-index:1">
       <div class="eyebrow">${greet} · Agenda</div>
-      <h1>${esc(S.settings.name||'Meu planner')}</h1>
+      <h1>${glamName()}</h1>
       <div class="date">${cap(DIAS[n.getDay()])}, ${fmtLong(td)}</div>
       ${motiv?`<div class="motiv">“${esc(motiv)}”</div>`:''}
     </div>
