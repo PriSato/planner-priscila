@@ -661,6 +661,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--rose)}
 .set-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line)}
 .set-row:last-child{border-bottom:0}
+.fs-row{flex-wrap:wrap}
+.fs-row .seg button{display:inline-flex;align-items:baseline;gap:6px}
 .set-row>div{min-width:0}
 .set-row b{display:block;font-weight:500;color:var(--heading)}
 .set-row small{color:var(--muted);font-size:calc(12px*var(--fs,1))}
@@ -1031,7 +1033,7 @@ function defaultState(){
     meta:{updatedAt:0,syncedAt:0,createdAt:Date.now(),cats2:true},
     settings:{
       name:'Priscila Sato',avatar:'',theme:'light',weekStart:1,tz:'America/Fortaleza',
-      agendaView:'semana',taskView:'lista',dayStart:7,sidebarCollapsed:false,showMotivation:true,showHolidays:true,
+      agendaView:'semana',taskView:'lista',dayStart:7,fontScale:1.1,sidebarCollapsed:false,showMotivation:true,showHolidays:true,
       notify:{browser:false,events:true,tasks:true,projects:true,goals:true,reminders:true,bills:true,eventDefault:15,taskDefault:'',projectDays:3,goalDays:3}
     },
     categories:[
@@ -3338,6 +3340,7 @@ function applyTheme(){
   if(S.settings.theme==='elegante')S.settings.theme='vibrante';
   const t=THEMES.find(x=>x.id===S.settings.theme)||THEMES[0];
   document.documentElement.dataset.theme=t.id;
+  document.documentElement.style.setProperty('--fs',String(+S.settings.fontScale||1.1));
   if(t.fonts&&!document.getElementById('font-'+t.id)){const l=document.createElement('link');l.id='font-'+t.id;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+t.fonts+'&display=swap';document.head.appendChild(l);}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.c[1];
 }
@@ -3362,6 +3365,7 @@ VIEWS.config=()=>{
         <div class="set-row"><div><b>Primeiro dia da semana</b><small>Agenda, planejamento semanal e calendários</small></div><select data-ch="setWeekStart">${opts([['1','Segunda-feira'],['0','Domingo']],String(st.weekStart))}</select></div></section>
       <section class="card"><div class="card-h"><h3>${ic('eye',18)}Aparência e visualização</h3></div>
         <div style="padding:4px 0 12px;border-bottom:1px dashed var(--line)"><b style="font-weight:500;color:var(--heading)">Tema</b><br><small class="muted">Escolha o visual do planner — a mudança é imediata</small><div class="th-grid">${THEMES.map(t=>`<button class="th-card ${(st.theme||'light')===t.id?'on':''}" data-a="setTheme" data-v="${t.id}" aria-pressed="${(st.theme||'light')===t.id}"><span class="th-prev" style="background:${t.c[0]}"><em style="color:${t.c[1]};font-family:'${t.f}',serif">Aa</em>${t.c.slice(1).map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div></div>
+        <div class="set-row fs-row"><div><b>Tamanho da letra</b><small>Vale para todo o planner — a mudança é imediata</small></div><div class="seg" role="group" aria-label="Tamanho da letra">${FONT_SIZES.map(([v,l,p])=>`<button class="${Math.abs((+st.fontScale||1.1)-v)<.001?'on':''}" data-a="setFont" data-v="${v}" aria-pressed="${Math.abs((+st.fontScale||1.1)-v)<.001}"><span style="font-size:${p}px;font-family:var(--ff-title);font-weight:600">Aa</span> ${l}</button>`).join('')}</div></div>
         <div class="set-row"><div><b>Visualização padrão da agenda</b></div><select data-ch="setPref" data-k="agendaView">${opts([['dia','Dia'],['semana','Semana'],['mes','Mês'],['ano','Ano']],st.agendaView)}</select></div>
         <div class="set-row"><div><b>Visualização padrão das tarefas</b></div><select data-ch="setPref" data-k="taskView">${opts([['lista','Lista'],['kanban','Kanban'],['calendario','Calendário'],['categoria','Por categoria'],['prioridade','Por prioridade'],['prazo','Por prazo']],st.taskView)}</select></div>
         <div class="set-row"><div><b>Início do dia na agenda</b><small>Horário exibido ao abrir as grades diária e semanal</small></div><select data-ch="setPref" data-k="dayStart">${opts(Array.from({length:13},(_,h)=>[String(h),pad(h)+':00']),String(st.dayStart))}</select></div>
@@ -3408,6 +3412,8 @@ CH.avatarUp=async el=>{
 A.avatarDel=async()=>{if(!(await confirmDlg('Remover a foto de perfil?',{ok:'Remover',danger:true})))return;commit(s=>{s.settings.avatar='';},{msg:'Foto removida'});renderTopbar();};
 CH.setTz=el=>{commit(s=>{s.settings.tz=el.value;},{msg:'Fuso horário atualizado'});};
 CH.setWeekStart=el=>commit(s=>{s.settings.weekStart=+el.value;},{msg:'Primeiro dia da semana atualizado'});
+const FONT_SIZES=[[1,'Pequena',12],[1.1,'Média',15],[1.2,'Grande',18],[1.3,'Muito grande',22]];
+A.setFont=el=>{const v=+el.dataset.v;commit(s=>{s.settings.fontScale=v;});const x=FONT_SIZES.find(z=>z[0]===v);toast('Tamanho da letra: '+(x?x[1]:v));};
 A.setTheme=el=>{commit(s=>{s.settings.theme=el.dataset.v;});const t=THEMES.find(x=>x.id===el.dataset.v);if(t)toast('Tema “'+t.n+'” aplicado');};
 CH.setPref=el=>commit(s=>{s.settings[el.dataset.k]=el.dataset.k==='dayStart'?+el.value:el.value;if(el.dataset.k==='agendaView'){U.ag.view=el.value;U.ag.scrolled=false;}if(el.dataset.k==='taskView')U.tk.view=el.value;if(el.dataset.k==='dayStart')U.ag.scrolled=false;},{msg:'Preferência salva'});
 CH.setBool=el=>commit(s=>{s.settings[el.dataset.k]=el.checked;},{msg:'Preferência salva'});
